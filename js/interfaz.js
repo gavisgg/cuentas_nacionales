@@ -36,12 +36,13 @@ function errors(){const e=errIds(ALL).sort((a,b)=>card(b).e-card(a).e||card(b).k
 const part={};
 function head(t,back){return`<header class="top sub"><button class="ib" data-back aria-label="Volver">${ICO.back}</button><h1>${t}</h1></header>`}
 const chip=(k,t,x='')=>`<button class="chip" data-m="${k}" ${x}>${t}</button>`;
+const SECT=['S.11','S.12','S.13','S.14','S.15','S.2'],sectCodes=s=>partCodes('S','todo').filter(c=>c.startsWith(s));
 function block(b){let h=head(BN[b]);const due=dueIds(ALLB[b]).length;
  h+=`<button class="cta" data-all>Practicar 10 de todo el bloque</button>${due?`<button class="ghost" data-due>Repasar lo pendiente de hoy (${due})</button>`:''}`;
  const sel=g=>PARTS[g].length>1?`<label class="sel"><span>Parte</span><select data-g="${g}">${PARTS[g].map(p=>`<option value="${p[0]}" ${part[g]===p[0]?'selected':''}>${p[1]} (${partCodes(g,p[0]).length})</option>`).join('')}</select></label>`:'';
  const codeModes=g=>`<div class="chips">${chip('n2c','Nombre → código',`data-g="${g}"`)}${chip('c2n','Código → nombre',`data-g="${g}"`)}${chip('match','Enlazar',`data-g="${g}"`)}${chip('list','Escribir todos',`data-g="${g}"`)}</div>`;
  const sec=(t,ids,body,c='')=>`<section class="mode ${c}"><h2>${t}<small>${mastery(ids)} %</small></h2>${body}</section>`;
- if(b===1){h+=sec('Códigos y nombres',ALLB[1].filter(i=>!i.startsWith('caso')),sel('S')+codeModes('S'),'fS')+sec('Casos prácticos',ALLB[1].filter(i=>i.startsWith('caso')),`<p>Te dan una unidad y eliges sector y subsector.</p><div class="chips">${chip('ids','Resolver casos','data-p="caso:"')}</div>`)}
+ if(b===1){h+=sec('Códigos y nombres',ALLB[1].filter(i=>!i.startsWith('caso')),sel('S')+codeModes('S'),'fS')+sec('Escribir todos por sector',ALLB[1].filter(i=>!i.startsWith('caso')),`<p>Elige un sector y escribe el código y el nombre de todo lo que incluye.</p><div class="chips">${SECT.map(s=>chip('sect',`${s} ${{'S.15':'ISFLSH'}[s]||ITEMS[s].n} (${sectCodes(s).length})`,`data-s="${s}"`)).join('')}</div>`,'fS')+sec('Casos prácticos',ALLB[1].filter(i=>i.startsWith('caso')),`<p>Te dan una unidad y eliges sector y subsector.</p><div class="chips">${chip('ids','Resolver casos','data-p="caso:"')}</div>`)}
  if(b===2){h+=sec('1. Clasificar',ALLB[2].filter(i=>i.startsWith('cls')),`<p>Ves el nombre sin código y dices de qué grupo es.</p><div class="chips">${chip('ids','Clasificar','data-p="cls:"')}</div>`);
   for(const g of['P','D','F','O','K'])h+=sec({P:'P · Bienes y servicios',D:'D · Distribución',F:'F · Financieras',O:'Otras · P.51c y NP',K:'K · Otros flujos'}[g],iC(g).flatMap(c=>['n2c:'+c,'c2n:'+c]),sel(g)+codeModes(g),'f'+g)}
  if(b===3){h+=sec('Diagrama con huecos',dgIds('todo'),`<p>Nombre y código de cada cuenta y de su saldo.</p><div class="chips">${Object.keys(DGZ).map(z=>chip('dg',DGZ[z],`data-z="${z}"`)).join('')}</div>`)
@@ -59,7 +60,7 @@ function block(b){let h=head(BN[b]);const due=dueIds(ALLB[b]).length;
  on('[data-back]',home);on('[data-all]',()=>run(ALLB[b],{title:BN[b],back:bk}));on('[data-due]',()=>run(dueIds(ALLB[b]),{title:BN[b],back:bk}));
  on('[data-m]',d=>{const g=d.g,cs=g&&partCodes(g,part[g]||'todo');
   if(d.m==='n2c'||d.m==='c2n')run(cs.map(c=>d.m+':'+c),{title:d.m==='n2c'?'Nombre → código':'Código → nombre',back:bk});
-  if(d.m==='match')match(cs,bk);if(d.m==='list')listAll(g,cs,bk);
+  if(d.m==='match')match(cs,bk);if(d.m==='list')listAll(g,cs,bk);if(d.m==='sect')listAll('S',sectCodes(d.s),bk,`${d.s} ${ITEMS[d.s].n}`);
   if(d.m==='ids')run(ALLB[b].filter(i=>i.startsWith(d.p)),{title:BN[b],back:bk});
   if(d.m==='con')run(conIds(d.c),{title:C5.find(x=>x[0]===d.c)[1],back:bk});
   if(d.m==='tab')run(tabIds(d.t),{title:TB[d.t][1],back:bk,all:1,acct:d.t});
@@ -165,12 +166,12 @@ function match(cs,back){const n=5;let pool=[];const ids=choose(cs.map(c=>'c2n:'+
  if(!boards.length)return run(cs.map(c=>'c2n:'+c),{title:'Código → nombre',back});board()}
 
 // ---------- Escribir todos ----------
-function listAll(g,cs,back){const got=[],bad=new Set();let last=null;const lab=(PARTS[g].find(p=>p[0]===(part[g]||'todo'))||PARTS[g][0])[1];
+function listAll(g,cs,back,tit){const got=[],bad=new Set();let last=null;const lab=tit||(PARTS[g].find(p=>p[0]===(part[g]||'todo'))||PARTS[g][0])[1];
  const row=(c,m)=>`<li class="${m||''}">${badge(c)} <span>${esc(ITEMS[c].n)}</span></li>`;
  show(`<header class="sess"><button class="ib" data-x aria-label="Salir">${ICO.x}</button><span class="bar"><i id="lb" style="width:0%"></i></span><span class="cnt" id="lc">0/${cs.length}</span></header><main class="q"><p class="eyebrow">${FAM[g]} · ${lab}</p><h1 class="big">Escribe los ${cs.length} códigos con su nombre</h1><form id="f" class="lf" autocomplete="off"><input id="lcod" class="txt code" placeholder="Código" aria-label="Código" autocapitalize="off" spellcheck="false" autocorrect="off"><input id="lnom" class="txt name" placeholder="Nombre" aria-label="Nombre" autocapitalize="off" spellcheck="false" autocorrect="off"><button class="cta" type="submit">Añadir</button></form><div id="lm" aria-live="polite"></div><ul class="codes" id="ll"></ul><button class="ghost" data-end>Terminar y ver lo que falta</button></main>`);
  const C=$('#lcod'),N=$('#lnom'),M=$('#lm');C.focus();
  const add=c=>{got.push(c);$('#ll').innerHTML=got.slice().sort(cmpCode).map(x=>row(x)).join('');$('#lc').textContent=`${got.length}/${cs.length}`;$('#lb').style.width=got.length/cs.length*100+'%';C.value=N.value='';C.focus();if(got.length===cs.length)end()};
- $('#f').addEventListener('submit',e=>{e.preventDefault();if(!C.value.trim())return C.focus();if(!N.value.trim())return N.focus();const c=codeName(C.value);
+ $('#f').addEventListener('submit',e=>{e.preventDefault();if(!C.value.trim())return C.focus();if(!N.value.trim())return N.focus();const c=codeName(conS(C.value,g));
   if(!c||!cs.includes(c)){const by=cs.find(x=>cmpItem(N.value,x).ok);if(by&&!got.includes(by))bad.add(by);M.innerHTML=`<p class="hint bad">${c?`${badge(c)} existe, pero no es de esta parte.`:`El código «${esc(C.value)}» no existe aquí.`}</p>`;return C.select()}
   if(got.includes(c)){M.innerHTML=`<p class="hint">${badge(c)} ya lo tienes.</p>`;return C.select()}
   const r=chkName(N.value,c);if(r.ok){M.innerHTML=`<p class="hint good">${badge(c)} ${esc(ITEMS[c].n)}</p>`;return add(c)}
@@ -178,7 +179,7 @@ function listAll(g,cs,back){const got=[],bad=new Set();let last=null;const lab=(
   on('[data-see]',()=>{M.innerHTML=`<p class="hint">${badge(c)} ${diffHtml(r)}</p>`});on('[data-own]',()=>{bad.delete(c);const n=normTxt(last);if(!nameCode(last,c))(st.acc[c]=st.acc[c]||[]).push(n);M.innerHTML='';add(c)})});
  on('[data-x]',back);on('[data-end]',()=>end());
  function end(){const miss=cs.filter(c=>!got.includes(c)),ok=got.filter(c=>!bad.has(c));ok.forEach(c=>{grade('n2c:'+c,true);grade('c2n:'+c,true)});got.filter(c=>bad.has(c)).forEach(c=>grade('c2n:'+c,false));if(got.length>=cs.length/2)miss.forEach(c=>{grade('n2c:'+c,false)});
-  show(`<main class="end"><p class="eyebrow">${FAM[g]} · ${lab}</p><h1>${got.length} de ${cs.length}</h1>${bar(got.length/cs.length*100)}${miss.length?`<h2>Te han faltado</h2><ul class="codes">${miss.map(c=>row(c,'m')).join('')}</ul>`:'<p>Lista completa.</p>'}<button class="cta" data-a>Repetir</button><button class="ghost" data-b>Volver</button></main>`);on('[data-a]',()=>listAll(g,cs,back));on('[data-b]',back)}}
+  show(`<main class="end"><p class="eyebrow">${FAM[g]} · ${lab}</p><h1>${got.length} de ${cs.length}</h1>${bar(got.length/cs.length*100)}${miss.length?`<h2>Te han faltado</h2><ul class="codes">${miss.map(c=>row(c,'m')).join('')}</ul>`:'<p>Lista completa.</p>'}<button class="cta" data-a>Repetir</button><button class="ghost" data-b>Volver</button></main>`);on('[data-a]',()=>listAll(g,cs,back,tit));on('[data-b]',back)}}
 
 // ---------- Diagrama ----------
 function diagram(z,back,full){const ids=dgIds(z),H=new Set(full?ids:choose(ids,10,rank)),rows=CTA.filter(c=>inZ(c,z));

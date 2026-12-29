@@ -262,7 +262,7 @@ function dgField(c,p){const s0=c.s,z=zName(c),B=badge(c.id);
  return{mode:'name',ask:`¿Qué ${w} deja esta cuenta? Escribe su nombre en términos brutos si procede.`,big:ctx,sol:names,chk:t=>{const vs=S.flatMap(x=>[x[1],...x[2]]),r=cmpName(t,vs);if(!r.ok&&S.length>1){const b=cmpName(t,[names]);if(b.ok)r.ok=true}return Object.assign(r,{off:names})},after:`${S.map(x=>badge(x[0])).join(' ')} ${esc(names)}`,hint:()=>initials(names)}}
 const otherAcc=(t,id,code)=>{const o=CTA.find(c=>c.id!==id&&(code?codeOk(t,c.id):cmpName(t,accVars(c)).ok));return o?`Eso es ${badge(o.id)} ${esc(o.n)}${zName(o)}.`:''};
 const initials=s=>'Pista: '+esc(s.split(' ').map(w=>/^[a-záéíóúñ(]{1,3}$/i.test(w)?w:w[0]+w.slice(1).replace(/[a-záéíóúñ]/gi,'·')).join(' '));
-function chkCode(t,c){if(codeOk(t,c))return{ok:true};const o=codeName(t);if(o&&o===DUP[c])return{ok:false,other:`Mismo nombre, otro sitio: ${badge(o)} va ${ITEMS[o].ctx}.`};return{ok:false,other:o?`Eso es ${badge(o)} ${esc(ITEMS[o].n)}.`:(t.trim()?'Ese código no existe en esta lista.':'')}}
+function chkCode(t,c){t=conS(t,ITEMS[c].g);if(codeOk(t,c))return{ok:true};const o=codeName(t);if(o&&o===DUP[c])return{ok:false,other:`Mismo nombre, otro sitio: ${badge(o)} va ${ITEMS[o].ctx}.`};return{ok:false,other:o?`Eso es ${badge(o)} ${esc(ITEMS[o].n)}.`:(t.trim()?'Ese código no existe en esta lista.':'')}}
 function chkName(t,c){const own=(st.acc[c]||[]).includes(normTxt(t));const r=cmpItem(t,c);if(own)r.ok=true;if(!r.ok){const o=nameCode(t,c);if(o)r.other=`Eso es ${badge(o)} ${esc(ITEMS[o].n)}.`}r.off=ITEMS[c].n;return r}
 const normTxt=t=>toks(t).map(x=>x.t).sort().join(' ');
 // Marca en el nombre oficial lo que faltaba

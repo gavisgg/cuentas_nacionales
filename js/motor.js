@@ -58,6 +58,8 @@ const nameCode=(txt,except,list)=>{for(const c of list||Object.keys(ITEMS))if(c!
 // ---------- corrector de códigos ----------
 const normCode=s=>deac(s).replace(/[^a-z0-9*]/g,'').replace(/^(b\d+)(\*?)([gnb]?)(\*?)$/,(m,a,x,l,y)=>a+(x||y)+(l==='b'?'g':l));
 const codeOk=(txt,c)=>{const u=normCode(txt),t=normCode(c);return !!u&&(u===t||(t==='b9f'&&u==='b9'))};
+// en sectores vale omitir la S: «11» = «S.11»
+const conS=(txt,g)=>g==='S'&&/^[\s.]*\d/.test(txt)?'S'+txt:txt;
 const codeName=txt=>Object.keys(ITEMS).find(c=>codeOk(txt,c));
 // números: admite 1.250 / 1250 / 1,333 / 1.333 / −5
 const parseNum=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/[\s€%]/g,'').replace(/^\+/,'');if(!/^-?[\d.,]*\d[\d.,]*$/.test(s))return[];const o=new Set();

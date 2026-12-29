@@ -36,6 +36,7 @@ js/nombres.js       códigos y nombres oficiales
 js/datos.js         sinónimos, ejemplos, casos y cuentas
 js/motor.js         corrección, repaso espaciado y guardado
 js/preguntas.js     preguntas, cálculos y tablas
+js/diagrama.js      diagrama de la sucesión de cuentas
 js/interfaz.js      pantallas
 ```
 

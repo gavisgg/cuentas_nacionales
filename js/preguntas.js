@@ -206,7 +206,7 @@ function ioSteps(t){return t.path.map(([k,e])=>{const S=x=>(x<0?`${par(x)}`:fmt(
 
 // ---------- Fichas: listas de identificadores ----------
 const acc=CTA.filter(c=>!c.h);
-const accVars=c=>{const v=[c.n,c.n.replace(/^Cuentas? (de )?(la )?/,'')];const a={'III.1.1':['Variaciones del patrimonio neto debidas al ahorro [y a las transferencias de capital]'],'IV.1':['Balance de apertura'],'IV.3':['Balance de cierre'],'III.3.2.1':['Ganancias [y pérdidas] de posesión neutrales'],'III.3.2.2':['Ganancias [y pérdidas] de posesión reales'],'V.III.1.1':['Variaciones del patrimonio neto debidas al saldo de operaciones corrientes [con el exterior] [y a las transferencias de capital]']}[c.id];return a?v.concat(a):v};
+const accVars=c=>{const v=[c.n,c.n.replace(/^Cuentas? (de )?(la )?/,'')];const a={'II.1.2':['Asignación [de la] renta primaria'],'II.2':['Distribución secundaria'],'II.3':['Redistribución en especie'],'II.4.1':['Uso de la renta disponible'],'II.4.2':['Uso de la renta [disponible] ajustada','Utilización de la renta ajustada'],'III.1.1':['Variaciones del patrimonio neto debidas al ahorro [y a las transferencias de capital]'],'IV.1':['Balance de apertura'],'IV.3':['Balance de cierre'],'III.3.2.1':['Ganancias [y pérdidas] de posesión neutrales'],'III.3.2.2':['Ganancias [y pérdidas] de posesión reales'],'V.III.1.1':['Variaciones del patrimonio neto debidas al saldo de operaciones corrientes [con el exterior] [y a las transferencias de capital]']}[c.id];return a?v.concat(a):v};
 const dgParts=c=>['cod','nom',...(c.h?[]:['sc','sn']),...(c.a?(c.a[0]?['ac','an']:['an']):[])];
 const DGZ={cc:'Corrientes',ab:'Acumulación y balances',rm:'Resto del mundo',todo:'Completo'};
 const inZ=(c,z)=>z==='todo'||(z==='ab'?c.z==='ca'||c.z==='ba':c.z===z);
@@ -220,7 +220,7 @@ const C5=[['pib','PIB, renta y ahorro'],['fron','Frontera de la producción'],['
 const iC=g=>partCodes(g,'todo');
 const BLK={
 1:()=>[...iC('S').flatMap(c=>['n2c:'+c,'c2n:'+c]),...CASOS.map((_,i)=>'caso:'+i)],
-2:()=>['P','D','F','O','K'].flatMap(g=>iC(g).flatMap(c=>[...(g==='K'?[]:['cls:'+c]),'n2c:'+c,'c2n:'+c])),
+2:()=>['P','D','F','O','K'].flatMap(g=>iC(g).flatMap(c=>['cls:'+c,'n2c:'+c,'c2n:'+c])),
 3:()=>[...dgIds('todo'),...TAB.flatMap(t=>tabIds(t[0])),...ORD.map(o=>'ord:'+o[0]),...calIds(3)],
 4:()=>['io:fo','io:fd','io:fs',...IOQ.map((_,i)=>'ioq:'+i),...IOM.map((_,i)=>'iom:'+i),...Object.keys(LEO).map(k=>'leo:'+k),...calIds(4)],
 5:()=>C5.flatMap(c=>conIds(c[0]))};
@@ -237,7 +237,7 @@ function mk(id){const i=id.indexOf(':'),k=id.slice(0,i),a=id.slice(i+1),q={id,bl
   Object.assign(q,{tag:it.g==='S'?'Códigos y nombres':F,kind:'text',code:a,why:it.ex,after:`${badge(a)} ${esc(it.n)}${ctx}`});
   if(k==='n2c')Object.assign(q,{ask:'¿Qué código tiene?',big:esc(it.n)+ctx,mode:'code',ph:'Código',chk:t=>chkCode(t,a),hint:()=>it.ex&&!/[SPDFKNB]\.\d|0[123]/.test(it.ex)?`${it.ex} Empieza por ${a.slice(0,it.p?3:1)}.`:`Empieza por ${a.slice(0,it.p?3:1)}.`});
   else Object.assign(q,{ask:'¿Cómo se llama?',big:badge(a),sub:it.p?`Dentro de ${badge(it.p)} ${esc(ITEMS[it.p].n)}`:'',mode:'name',ph:'Nombre',chk:t=>chkName(t,a),acc:1,hint:()=>initials(it.n)});return q}
- if(k==='cls'){const it=ITEMS[a];return Object.assign(q,{kind:'mc',tag:'Clasificar',ask:'¿De qué grupo es?',big:esc(it.n.replace(/ \(–\)$/,'')),opts:[['Bienes y servicios (P)','P'],['Distribución (D)','D'],['Financieras (F)','F'],['Otras','O']].map(o=>({h:o[0],ok:o[1]===it.g})),fix:1,why:it.ex,after:`${badge(a)} ${esc(it.n)}`,hint:()=>it.ex})}
+ if(k==='cls'){const it=ITEMS[a];return Object.assign(q,{kind:'mc',tag:'Clasificar',ask:'¿De qué grupo es?',big:esc(it.n.replace(/ \(–\)$/,'')),opts:[['Bienes y servicios (P)','P'],['Distribución (D)','D'],['Financieras (F)','F'],['Otras operaciones (P.51c y NP)','O'],['Otros flujos (K)','K']].map(o=>({h:o[0],ok:o[1]===it.g})),fix:1,why:it.ex,after:`${badge(a)} ${esc(it.n)}`,hint:()=>it.ex})}
  if(k==='caso'){const c=CASOS[+a];return Object.assign(q,{kind:'tree',tag:'Caso práctico',ask:'¿En qué sector y subsector va?',big:esc(c[0]),code:c[1],why:c[2],after:`${badge(c[1])} ${esc(ITEMS[c[1]].n)}`})}
  if(k==='dg'){const j=a.lastIndexOf(':'),c=CT[a.slice(0,j)],p=a.slice(j+1),d=dgField(c,p);return Object.assign(q,{kind:'text',tag:'Diagrama',mode:d.mode,ask:d.ask,big:d.big,ph:d.mode==='code'?'Código':'Nombre',chk:d.chk,after:d.after,why:c.q,hint:d.hint,acc:d.mode==='name'})}
  if(k==='tab'){const j=a.lastIndexOf(':'),t=TB[a.slice(0,j)],o=a.slice(j+1),x=tabOps(t[0]).find(y=>opKey(y)===o),l=opLabel(x),L=inSide(t,3,o),R=inSide(t,4,o),s=T[t[2]],neg=[...t[3],...t[4]].some(y=>y==='-'+o);
